@@ -3,9 +3,8 @@
  * HOMECONTROLLER.JS - Controller untuk Halaman Utama
  * ============================================================
  *
- * Handle semua request untuk halaman home:
- * - GET /     -> Halaman utama dengan slideshow
- * - GET /booking -> Halaman booking (setelah login)
+ * Handle request untuk halaman home dan booking.
+ * Session dicek via backend API.
  *
  * @module controllers/homeController
  */
@@ -18,7 +17,8 @@ const { API_ENDPOINTS } = require('../config/constants');
 const { asyncHandler } = require('../middleware/errorHandler');
 
 /**
- * Render halaman home dengan slideshow.
+ * Render halaman home.
+ * Cek apakah user sudah login via backend API.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
@@ -29,8 +29,7 @@ const showHome = asyncHandler(async (req, res) => {
     try {
         user = await authService.getCurrentUser();
     } catch (err) {
-        // Ignore auth errors, tetap tampilkan home
-        console.warn('⚠️  Home: Auth check failed');
+        console.warn('Home: Auth check failed:', err.message);
     }
 
     res.render('pages/home', {
@@ -42,7 +41,7 @@ const showHome = asyncHandler(async (req, res) => {
 
 /**
  * Render halaman booking.
- * Memerlukan user sudah login.
+ * Memerlukan user sudah login (dicek via backend API).
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
@@ -53,14 +52,16 @@ const showBooking = asyncHandler(async (req, res) => {
     try {
         user = await authService.getCurrentUser();
     } catch (err) {
-        // Ignore error, redirect ke login
+        console.warn('Booking: Auth check failed:', err.message);
     }
 
+    // Jika belum login, redirect ke backend login
     if (!user) {
-        return res.redirect('/login');
+        return res.redirect('/login?return=/booking');
     }
 
-    // Jika user punya tenantId, fetch items untuk tenant tersebut
+    // User sudah login
+    // Jika punya tenantId, fetch items
     let items = [];
     if (user.tenantId) {
         try {
@@ -69,7 +70,7 @@ const showBooking = asyncHandler(async (req, res) => {
             );
             items = response.data || [];
         } catch (err) {
-            console.warn('⚠️  Booking: Failed to fetch items:', err.message);
+            console.warn('Booking: Failed to fetch items:', err.message);
             items = [];
         }
     }
@@ -84,7 +85,6 @@ const showBooking = asyncHandler(async (req, res) => {
 
 /**
  * API: Get items untuk tenant tertentu.
- * Endpoint untuk AJAX calls dari frontend.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response

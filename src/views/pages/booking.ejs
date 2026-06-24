@@ -1,74 +1,88 @@
-<!--
-============================================================
-BOOKING.EJS - Halaman Booking/Pemesanan
-============================================================
-Halaman untuk melihat dan memesan item coworking.
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking - Coworking Space</title>
 
-Variabel yang diharapkan:
-- user: Object user yang login
-- tenantName: Nama tenant
-- items: Array item yang tersedia
-============================================================
--->
-<%- include('../layouts/main', {
-    body: `
-    <section class="booking-section">
-        <div class="container">
-            <!-- Header -->
-            <div class="booking-header">
-                <h1>📅 Pemesanan Ruang Kerja</h1>
-                <p class="booking-subtitle">
-                    Selamat datang, <strong>${typeof user !== 'undefined' && user ? user.name : 'User'}</strong>!
-                    Pilih ruang kerja yang tersedia.
-                </p>
-            </div>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
-            <!-- Items Grid -->
-            <div class="items-grid" id="items-container">
-                ${(function() {
-                    if (typeof items !== 'undefined' && items.length > 0) {
-                        return items.map(item => `
-                            <div class="item-card" data-item-id="${item.id}">
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <%- include('../partials/navbar') %>
+
+    <main class="main-content">
+        <section class="booking-section">
+            <div class="container">
+                <!-- Header -->
+                <div class="booking-header">
+                    <h1>📅 Pemesanan Ruang Kerja</h1>
+                    <p class="booking-subtitle">
+                        Selamat datang, <strong><%= user ? user.name : 'User' %></strong>!
+                        Pilih ruang kerja yang tersedia.
+                    </p>
+                </div>
+
+                <!-- Items Grid -->
+                <div class="items-grid" id="items-container">
+                    <% if (items && items.length > 0) { %>
+                        <% items.forEach(function(item) { %>
+                            <div class="item-card" data-item-id="<%= item.id %>">
                                 <div class="item-image">
-                                    <span class="item-icon">${getItemIcon(item.type)}</span>
+                                    <span class="item-icon">
+                                        <% if (item.type === 'gedung') { %>🏢
+                                        <% } else if (item.type === 'ruangan') { %>🚪
+                                        <% } else if (item.type === 'meeting_room') { %>🏫
+                                        <% } else if (item.type === 'hot_desk') { %>💺
+                                        <% } else if (item.type === 'private_office') { %>🔒
+                                        <% } else { %>📦<% } %>
+                                    </span>
                                 </div>
                                 <div class="item-content">
-                                    <h3 class="item-name">${item.name}</h3>
-                                    <p class="item-description">${item.description || 'Deskripsi tidak tersedia'}</p>
+                                    <h3 class="item-name"><%= item.name %></h3>
+                                    <p class="item-description"><%= item.description || 'Deskripsi tidak tersedia' %></p>
                                     <div class="item-meta">
                                         <span class="item-price">
-                                            Rp ${formatPrice(item.price)}
-                                            <small>/${item.price_type || 'unit'}</small>
+                                            Rp <%= (item.price || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') %>
+                                            <small>/<%= item.price_type || 'unit' %></small>
                                         </span>
-                                        <span class="item-stock">
-                                            ${item.stock > 0 ? item.stock + ' tersedia' : 'Habis'}
+                                        <span class="item-stock <%= item.stock > 0 ? '' : 'out-of-stock' %>">
+                                            <%= item.stock > 0 ? item.stock + ' tersedia' : 'Habis' %>
                                         </span>
                                     </div>
                                     <button
                                         class="btn btn-primary btn-block item-book-btn"
-                                        data-item-id="${item.id}"
-                                        ${item.stock <= 0 || !item.is_available ? 'disabled' : ''}
+                                        data-item-id="<%= item.id %>"
+                                        data-item-name="<%= item.name %>"
+                                        data-item-price="Rp <%= (item.price || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') %>"
+                                        <%= item.stock <= 0 || !item.is_available ? 'disabled' : '' %>
                                     >
-                                        ${item.stock > 0 && item.is_available ? 'Pesan Sekarang' : 'Tidak Tersedia'}
+                                        <%= item.stock > 0 && item.is_available ? 'Pesan Sekarang' : 'Tidak Tersedia' %>
                                     </button>
                                 </div>
                             </div>
-                        `).join('');
-                    } else {
-                        return `
-                            <div class="empty-state">
-                                <p>Tidak ada ruang kerja yang tersedia saat ini.</p>
-                                <p>Silakan hubungi administrator untuk informasi lebih lanjut.</p>
-                            </div>
-                        `;
-                    }
-                })()}
+                        <% }); %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <p>Tidak ada ruang kerja yang tersedia saat ini.</p>
+                            <p>Silakan hubungi administrator untuk informasi lebih lanjut.</p>
+                        </div>
+                    <% } %>
+                </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <!-- Booking Modal -->
     <div class="modal" id="booking-modal">
+        <div class="modal-backdrop"></div>
         <div class="modal-content">
             <div class="modal-header">
                 <h3>Form Pemesanan</h3>
@@ -103,25 +117,16 @@ Variabel yang diharapkan:
             </div>
         </div>
     </div>
-    `,
-    extraScripts: `
-    <script>
-        // Helper functions untuk EJS (client-side)
-        function getItemIcon(type) {
-            const icons = {
-                'gedung': '🏢',
-                'ruangan': '🚪',
-                'meeting_room': '🏫',
-                'hot_desk': '💺',
-                'private_office': '🔒'
-            };
-            return icons[type] || '📦';
-        }
 
-        function formatPrice(price) {
-            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-        }
-    </script>
+    <!-- FOOTER -->
+    <%- include('../partials/footer') %>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/modules/ui.js"></script>
     <script src="/js/modules/booking.js"></script>
-    `
-}) %>
+    <script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,78 +1,69 @@
-<!--
-============================================================
-LOGIN.EJS - Halaman Login
-============================================================
-Form login untuk user yang sudah punya akun.
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Coworking Space</title>
 
-Variabel yang diharapkan:
-- title: 'Login'
-- error: string error message jika ada
-- oldEmail: string email sebelumnya (untuk repopulate)
-============================================================
--->
-<%- include('../layouts/main', {
-    body: `
-    <section class="auth-section">
-        <div class="container">
-            <div class="auth-card">
-                <div class="auth-header">
-                    <h1>Login</h1>
-                    <p>Masuk ke akun Coworking Space Anda</p>
-                </div>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
-                ${typeof error !== 'undefined' && error ? `
-                    <div class="alert alert-error">
-                        ${error}
-                    </div>
-                ` : ''}
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <%- include('../partials/navbar') %>
 
-                ${typeof registered !== 'undefined' && registered ? `
-                    <div class="alert alert-success">
-                        Registrasi berhasil! Silakan login dengan akun baru Anda.
-                    </div>
-                ` : ''}
-
-                <form action="/login" method="POST" class="auth-form" id="login-form">
-                    <div class="form-group">
-                        <label for="email">Email</label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            class="form-control"
-                            placeholder="email@contoh.com"
-                            value="${typeof oldEmail !== 'undefined' && oldEmail ? oldEmail : ''}"
-                            required
-                            autofocus
-                        >
+    <main class="main-content">
+        <section class="auth-section">
+            <div class="container">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <h1>Login</h1>
+                        <p>Masuk ke akun Coworking Space Anda</p>
                     </div>
 
-                    <div class="form-group">
-                        <label for="password">Password</label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Masukkan password"
-                            required
-                        >
+                    <% if (typeof error !== 'undefined' && error) { %>
+                        <div class="alert alert-error">
+                            <%= error %>
+                        </div>
+                    <% } %>
+
+                    <div class="auth-form" style="text-align: center;">
+                        <p class="mb-md">Klik tombol di bawah untuk login via backend service.</p>
+
+                        <a href="/auth/login" class="btn btn-primary btn-block btn-lg">
+                            🔐 Login via Backend Service
+                        </a>
+
+                        <p class="text-light mt-md" style="font-size: 0.875rem;">
+                            Anda akan diarahkan ke halaman login.
+                        </p>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block" id="login-btn">
-                        Login
-                    </button>
-                </form>
-
-                <div class="auth-footer">
-                    <p>
-                        Belum punya akun?
-                        <a href="/register" class="auth-link">Daftar di sini</a>
-                    </p>
+                    <div class="auth-footer">
+                        <p>
+                            Belum punya akun?
+                            <a href="/register" class="auth-link">Daftar di sini</a>
+                        </p>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
-    `,
-    extraScripts: `<script src="/js/modules/auth.js"></script>`
-}) %>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <%- include('../partials/footer') %>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/modules/ui.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

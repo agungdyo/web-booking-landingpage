@@ -3,12 +3,15 @@
  * AUTHRoutes.JS - Routes untuk Autentikasi
  * ============================================================
  *
- * Semua route terkait autentikasi:
- * - GET  /login    -> Halaman login form
- * - POST /login    -> Proses login
- * - GET  /register -> Halaman register form
- * - POST /register -> Proses register
- * - GET  /logout   -> Logout user
+ * Handle redirect ke backend service untuk autentikasi.
+ *
+ * Flow:
+ * - GET /login    -> Render halaman dengan tombol redirect
+ * - GET /auth/login -> Redirect ke backend login
+ * - GET /register -> Render halaman dengan tombol redirect
+ * - GET /auth/register -> Redirect ke backend register
+ * - GET /auth/callback -> Handle callback dari backend
+ * - GET /logout   -> Clear session
  *
  * @module routes/authRoutes
  */
@@ -21,38 +24,39 @@ const router = express.Router();
 // Import controllers
 const authController = require('../controllers/authController');
 
-// Import middleware
-const { guestOnly } = require('../middleware/sessionMiddleware');
-
 /**
  * GET /login
- * Tampilkan halaman login.
- * Jika sudah login, redirect ke home.
+ * Tampilkan halaman login dengan tombol redirect ke backend.
  */
-router.get('/login', guestOnly, authController.showLogin);
+router.get('/login', authController.showLogin);
 
 /**
- * POST /login
- * Proses login form submission.
+ * GET /auth/login
+ * Redirect ke halaman login backend.
  */
-router.post('/login', guestOnly, authController.postLogin);
+router.get('/auth/login', authController.redirectToBackend);
 
 /**
  * GET /register
- * Tampilkan halaman register.
- * Jika sudah login, redirect ke home.
+ * Tampilkan halaman register dengan tombol redirect ke backend.
  */
-router.get('/register', guestOnly, authController.showRegister);
+router.get('/register', authController.showRegister);
 
 /**
- * POST /register
- * Proses register form submission.
+ * GET /auth/register
+ * Redirect ke halaman register backend.
  */
-router.post('/register', guestOnly, authController.postRegister);
+router.get('/auth/register', authController.redirectToBackend);
+
+/**
+ * GET /auth/callback
+ * Handle callback setelah login di backend.
+ */
+router.get('/auth/callback', authController.handleCallback);
 
 /**
  * GET /logout
- * Proses logout dan redirect ke home.
+ * Clear session dan redirect.
  */
 router.get('/logout', authController.logout);
 

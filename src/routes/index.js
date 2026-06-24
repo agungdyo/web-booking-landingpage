@@ -3,14 +3,16 @@
  * INDEX.JS - Main Router / Route Aggregator
  * ============================================================
  *
- * File ini menggabungkan semua routes aplikasi.
- * Dipanggil oleh app.js di root level.
+ * Landing page ini adalah proxy ke backend untuk autentikasi.
+ * Login/Register langsung redirect ke backend.
  *
  * Struktur routes:
- * - /         -> Home page
- * - /booking  -> Halaman booking (setelah login)
- * - /auth/*   -> Auth routes (login, register, logout)
- * - /api/*    -> Internal API routes
+ * - /          -> Home page (slideshow)
+ * - /booking   -> Halaman booking (setelah login)
+ * - /login     -> Redirect ke backend login
+ * - /register  -> Redirect ke backend register
+ * - /logout    -> Clear session
+ * - /api/*     -> Internal API routes
  *
  * @module routes
  */
@@ -23,17 +25,37 @@ const router = express.Router();
 // Import controllers
 const homeController = require('../controllers/homeController');
 
-// Import route modules
-const authRoutes = require('./authRoutes');
-
 // Import middleware
 const { attachUser } = require('../middleware/sessionMiddleware');
 
+// Backend URL
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3000';
+
 // ============================================================
 // GLOBAL MIDDLEWARE
-// Attach user info ke semua request
+// Cek user session untuk semua request
 // ============================================================
 router.use(attachUser);
+
+// ============================================================
+// AUTH ROUTES - Langsung Redirect
+// ============================================================
+
+/**
+ * GET /login
+ * Redirect ke halaman login backend.
+ */
+router.get('/login', (req, res) => {
+    res.redirect(`${BACKEND_URL}/login.html`);
+});
+
+/**
+ * GET /register
+ * Redirect ke halaman register backend.
+ */
+router.get('/register', (req, res) => {
+    res.redirect(`${BACKEND_URL}/register.html`);
+});
 
 // ============================================================
 // PUBLIC ROUTES
@@ -53,12 +75,6 @@ router.get('/', homeController.showHome);
 router.get('/booking', homeController.showBooking);
 
 // ============================================================
-// AUTH ROUTES
-// Semua route autentikasi (login, register, logout)
-// ============================================================
-router.use('/', authRoutes);
-
-// ============================================================
 // API ROUTES (Internal)
 // ============================================================
 
@@ -67,6 +83,23 @@ router.use('/', authRoutes);
  * Get items untuk tenant tertentu.
  */
 router.get('/api/items/:tenantId', homeController.getItems);
+
+// ============================================================
+// LOGOUT
+// ============================================================
+
+/**
+ * GET /logout
+ * Clear session dan redirect ke home.
+ */
+router.get('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Session destroy error:', err);
+        }
+        res.redirect('/');
+    });
+});
 
 // ============================================================
 // EXPORT ROUTER

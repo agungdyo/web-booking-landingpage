@@ -1,42 +1,51 @@
-<!--
-============================================================
-ERROR.EJS - Halaman Error
-============================================================
-Halaman untuk menampilkan error.
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Coworking Space</title>
 
-Variabel yang diharapkan:
-- title: 'Error'
-- statusCode: HTTP status code
-- message: Error message
-- error: Error details (development only)
-============================================================
--->
-<%- include('../layouts/main', {
-    body: `
-    <section class="error-section">
-        <div class="container">
-            <div class="error-card">
-                <div class="error-code">${statusCode || '500'}</div>
-                <h1>Oops! Terjadi Kesalahan</h1>
-                <p class="error-message">${message || 'Terjadi kesalahan yang tidak terduga.'}</p>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
-                ${process.env.NODE_ENV === 'development' && error ? `
-                    <details class="error-details">
-                        <summary>Detail Error (Development Only)</summary>
-                        <pre>${JSON.stringify(error, null, 2)}</pre>
-                    </details>
-                ` : ''}
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/components.css">
+</head>
+<body>
+    <!-- NAVBAR -->
+    <%- include('../partials/navbar') %>
 
-                <div class="error-actions">
-                    <a href="/" class="btn btn-primary">
-                        Kembali ke Home
-                    </a>
-                    <a href="javascript:history.back()" class="btn btn-outline">
-                        Kembali ke Halaman Sebelumnya
-                    </a>
+    <main class="main-content">
+        <section class="error-section">
+            <div class="container">
+                <div class="error-card">
+                    <div class="error-code"><%= statusCode || '500' %></div>
+                    <h1>Oops! Terjadi Kesalahan</h1>
+                    <p class="error-message"><%= message || 'Terjadi kesalahan yang tidak terduga.' %></p>
+
+                    <% if (process.env.NODE_ENV === 'development' && typeof error !== 'undefined' && error) { %>
+                        <details class="error-details">
+                            <summary>Detail Error (Development Only)</summary>
+                            <pre><%= JSON.stringify(error, null, 2) %></pre>
+                        </details>
+                    <% } %>
+
+                    <div class="error-actions">
+                        <a href="/" class="btn btn-primary">Kembali ke Home</a>
+                        <a href="javascript:history.back()" class="btn btn-outline">Halaman Sebelumnya</a>
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
-    `
-}) %>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <%- include('../partials/footer') %>
+
+    <!-- Scripts -->
+    <script src="/js/main.js"></script>
+</body>
+</html>

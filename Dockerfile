@@ -18,7 +18,6 @@ RUN npm ci --only=production
 # Copy source code
 COPY src/ ./src/
 COPY public/ ./public/
-COPY views/ ./views/ 2>/dev/null || true
 
 # Expose port
 EXPOSE 3001

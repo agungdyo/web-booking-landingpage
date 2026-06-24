@@ -3,146 +3,136 @@
  * AUTHCONTROLLER.JS - Controller untuk Auth Routes
  * ============================================================
  *
- * Handle semua request terkait autentikasi:
- * - GET /login  -> Render halaman login
- * - POST /login -> Proses login
- * - GET /register -> Render halaman register
- * - POST /register -> Proses register
- * - GET /logout -> Proses logout
+ * Handle redirect ke backend service untuk autentikasi.
+ * Landing page ini adalah frontend-only, auth dilakukan di backend.
+ *
+ * Flow:
+ * - GET /login -> Redirect ke backend login
+ * - GET /register -> Redirect ke backend register
+ * - GET /auth/callback -> Handle callback dari backend
+ * - GET /logout -> Clear session
  *
  * @module controllers/authController
  */
 
 'use strict';
 
-const authService = require('../services/authService');
-const { SUCCESS_MESSAGES } = require('../config/constants');
-const { asyncHandler } = require('../middleware/errorHandler');
+// URL Backend dari environment
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3000';
+const BACKEND_LOGIN_URL = `${BACKEND_URL}/login.html`;
+const BACKEND_REGISTER_URL = `${BACKEND_URL}/register.html`;
 
 /**
- * Render halaman login.
- * Jika user sudah login, redirect ke home.
+ * Render halaman login dengan tombol redirect.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
  */
-const showLogin = (req, res) => {
+function showLogin(req, res) {
     res.render('pages/login', {
         title: 'Login',
-        error: null,
-        oldEmail: null
+        error: req.query.error || null
     });
-};
+}
 
 /**
- * Proses login form submission.
+ * Redirect ke halaman register.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
  */
-const postLogin = asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
-
-    // Panggil auth service untuk login
-    const result = await authService.login({ email, password });
-
-    if (!result.success) {
-        // Login gagal, render ulang form dengan error
-        return res.render('pages/login', {
-            title: 'Login',
-            error: result.message,
-            oldEmail: email
-        });
-    }
-
-    // Login berhasil, simpan user ke session
-    req.session.userId = result.user.id;
-    req.session.user = result.user;
-    req.session.isAuthenticated = true;
-
-    // Redirect ke halaman sebelumnya atau home
-    const returnTo = req.session.returnTo || '/';
-    delete req.session.returnTo;
-
-    res.redirect(returnTo);
-});
-
-/**
- * Render halaman register.
- *
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- */
-const showRegister = (req, res) => {
+function showRegister(req, res) {
     res.render('pages/register', {
         title: 'Register',
-        error: null,
-        oldData: null
+        error: req.query.error || null
     });
-};
+}
 
 /**
- * Proses register form submission.
+ * Redirect ke halaman login backend.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
  */
-const postRegister = asyncHandler(async (req, res) => {
-    const { name, email, password, confirmPassword } = req.body;
+function redirectToBackend(req, res) {
+    // Simpan return URL
+    const returnUrl = req.query.return || '/';
+    req.session.returnTo = returnUrl;
 
-    // Validasi konfirmasi password
-    if (password !== confirmPassword) {
-        return res.render('pages/register', {
-            title: 'Register',
-            error: 'Password dan konfirmasi password tidak sama',
-            oldData: { name, email }
-        });
+    // Redirect sesuai route
+    const path = req.path;
+    if (path.includes('register')) {
+        res.redirect(BACKEND_REGISTER_URL);
+    } else {
+        res.redirect(BACKEND_LOGIN_URL);
     }
-
-    // Panggil auth service untuk register
-    const result = await authService.register({ name, email, password });
-
-    if (!result.success) {
-        // Register gagal
-        return res.render('pages/register', {
-            title: 'Register',
-            error: result.message,
-            oldData: { name, email }
-        });
-    }
-
-    // Register berhasil, redirect ke login
-    res.redirect('/login?registered=true');
-});
+}
 
 /**
- * Proses logout.
+ * Handle callback setelah login di backend.
+ * Backend redirect ke /auth/callback dengan token.
  *
  * @param {Request} req - Express request
  * @param {Response} res - Express response
  */
-const logout = asyncHandler(async (req, res) => {
-    // Panggil auth service untuk logout (notify backend)
-    await authService.logout();
+async function handleCallback(req, res) {
+    try {
+        const { token, error } = req.query;
 
-    // Hapus session
-    req.session.destroy((err) => {
-        if (err) {
-            console.error('❌  Session destroy error:', err);
+        if (error) {
+            console.error('Auth callback error:', error);
+            return res.redirect('/login?error=' + encodeURIComponent(error));
         }
 
-        // Redirect ke home
+        if (token) {
+            // Simpan token ke session
+            req.session.authToken = token;
+
+            // Ambil user info dari backend
+            const authService = require('../services/authService');
+            const user = await authService.getCurrentUser();
+
+            if (user) {
+                req.session.userId = user.id;
+                req.session.user = user;
+                req.session.isAuthenticated = true;
+            }
+        }
+
+        // Redirect ke return URL atau home
+        const returnTo = req.session.returnTo || '/';
+        delete req.session.returnTo;
+
+        res.redirect(returnTo);
+    } catch (err) {
+        console.error('Auth callback error:', err);
+        res.redirect('/login?error=auth_failed');
+    }
+}
+
+/**
+ * Handle logout.
+ * Clear session local.
+ *
+ * @param {Request} req - Express request
+ * @param {Response} res - Express response
+ */
+function logout(req, res) {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error('Session destroy error:', err);
+        }
         res.redirect('/');
     });
-});
+}
 
 // ============================================================
 // EXPORTS
 // ============================================================
 module.exports = {
     showLogin,
-    postLogin,
     showRegister,
-    postRegister,
+    redirectToBackend,
+    handleCallback,
     logout
 };
