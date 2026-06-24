@@ -689,6 +689,42 @@ img {
     font-size: 0.875rem;
 }
 
+/* Footer Auth Info - untuk tampilan user yang login */
+.footer-auth-info {
+    min-width: 150px;
+}
+
+.footer-auth-info h4 {
+    color: var(--color-white);
+    font-size: 1rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.footer-auth-info ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-auth-info li {
+    margin-bottom: var(--spacing-sm);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.footer-auth-info a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.footer-auth-info a:hover {
+    color: var(--color-white);
+}
+
+.footer-auth-info .user-email-display {
+    font-size: 0.875rem;
+}
+
 /* ============================================================
    11. ERROR PAGES
    ============================================================ */

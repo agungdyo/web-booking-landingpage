@@ -33,6 +33,8 @@ require('dotenv').config();
 const config = require('./config');
 const { errorHandler } = require('./middleware/errorHandler');
 const routes = require('./routes');
+const loadUser = require('./middleware/loadUser');
+
 
 // ============================================================
 // 2. INISIALISASI APP
@@ -104,6 +106,10 @@ const sessionConfig = {
 
 // Mount session middleware
 app.use(session(sessionConfig));
+
+// mount user dari api
+app.use(loadUser);
+
 
 // ============================================================
 // 5. SETUP ROUTES

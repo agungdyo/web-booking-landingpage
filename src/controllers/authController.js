@@ -78,6 +78,8 @@ function redirectToBackend(req, res) {
 async function handleCallback(req, res) {
     try {
         const { token, error } = req.query;
+        console.log('📥 Callback - token:', token ? 'ada' : 'tidak ada');
+        console.log('📥 Callback - error:', error);
 
         if (error) {
             console.error('Auth callback error:', error);
@@ -87,21 +89,30 @@ async function handleCallback(req, res) {
         if (token) {
             // Simpan token ke session
             req.session.authToken = token;
+            console.log('🔑 Token disimpan di session');
+
 
             // Ambil user info dari backend
             const authService = require('../services/authService');
             const user = await authService.getCurrentUser();
+            console.log('👤 User dari backend:', user);
+
 
             if (user) {
                 req.session.userId = user.id;
                 req.session.user = user;
                 req.session.isAuthenticated = true;
+                console.log('✅ User disimpan di session');
+
+            }else{
+                console.warn('⚠️ Tidak ada token di callback');
             }
         }
 
         // Redirect ke return URL atau home
         const returnTo = req.session.returnTo || '/';
         delete req.session.returnTo;
+        console.log('🔀 Redirect ke:', returnTo);
 
         res.redirect(returnTo);
     } catch (err) {

@@ -24,6 +24,9 @@ function initApp() {
     // Initialize all UI components
     initComponents();
 
+    // Initialize auth state dari JWT token
+    initAuthState();
+
     console.log('✅  App initialized');
 }
 

@@ -13,6 +13,8 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: coworking_landing
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3001:3001"
     environment:

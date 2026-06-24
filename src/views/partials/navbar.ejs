@@ -35,13 +35,15 @@ Variabel yang diharapkan dari res.locals:
                 <!-- User sudah login -->
                 <div class="user-menu">
                     <span class="user-greeting">Halo, <strong><%= user.name %></strong></span>
+                    <span class="user-email">📧 Email: <%= user.email %></span>
+                    <span class="user-tenant">🏢 Tenant ID: <%= user.tenantId %></span>
                     <a href="/booking" class="btn btn-primary btn-sm">📅 Booking</a>
                     <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
                 </div>
             <% } else { %>
                 <!-- Guest (belum login) -->
-                <a href="http://localhost:3000/login.html" class="btn btn-outline btn-sm">Login</a>
-                <a href="/register" class="btn btn-primary btn-sm">Register</a>
+                <a href="http://localhost:3000/login.html" class="btn btn-outline btn-sm" data-auth="login">Login</a>
+                <a href="http://localhost:3000/register.html" class="btn btn-primary btn-sm" data-auth="register">Register</a>
             <% } %>
         </div>
 
