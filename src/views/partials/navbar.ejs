@@ -1,0 +1,58 @@
+<!--
+============================================================
+NAVBAR.EJS - Komponen Navigation Bar
+============================================================
+Top navigation bar dengan logo dan menu.
+
+Variabel yang diharapkan:
+- user: Object user jika login, null jika guest
+- isAuthenticated: boolean
+============================================================
+-->
+<nav class="navbar">
+    <div class="container navbar-content">
+        <!-- Logo -->
+        <a href="/" class="navbar-brand">
+            <span class="brand-icon">🏢</span>
+            <span class="brand-text">CoWork<span class="brand-highlight">Space</span></span>
+        </a>
+
+        <!-- Navigation Links -->
+        <ul class="navbar-menu">
+            <li class="navbar-item">
+                <a href="/" class="navbar-link <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'active' : '' %>">
+                    Home
+                </a>
+            </li>
+        </ul>
+
+        <!-- Auth Section -->
+        <div class="navbar-auth">
+            <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated && user) { %>
+                <!-- User sudah login -->
+                <div class="user-menu">
+                    <span class="user-greeting">Halo, <strong><%= user.name %></strong></span>
+                    <a href="/booking" class="btn btn-primary btn-sm">
+                        📅 Booking
+                    </a>
+                    <a href="/logout" class="btn btn-outline btn-sm">
+                        Logout
+                    </a>
+                </div>
+            <% } else { %>
+                <!-- Guest (belum login) -->
+                <a href="/login" class="btn btn-outline btn-sm">
+                    Login
+                </a>
+                <a href="/register" class="btn btn-primary btn-sm">
+                    Register
+                </a>
+            <% } %>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggle" id="navbar-toggle" aria-label="Toggle menu">
+            <span class="hamburger"></span>
+        </button>
+    </div>
+</nav>

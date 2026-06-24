@@ -1,0 +1,127 @@
+<!--
+============================================================
+BOOKING.EJS - Halaman Booking/Pemesanan
+============================================================
+Halaman untuk melihat dan memesan item coworking.
+
+Variabel yang diharapkan:
+- user: Object user yang login
+- tenantName: Nama tenant
+- items: Array item yang tersedia
+============================================================
+-->
+<%- include('../layouts/main', {
+    body: `
+    <section class="booking-section">
+        <div class="container">
+            <!-- Header -->
+            <div class="booking-header">
+                <h1>📅 Pemesanan Ruang Kerja</h1>
+                <p class="booking-subtitle">
+                    Selamat datang, <strong>${typeof user !== 'undefined' && user ? user.name : 'User'}</strong>!
+                    Pilih ruang kerja yang tersedia.
+                </p>
+            </div>
+
+            <!-- Items Grid -->
+            <div class="items-grid" id="items-container">
+                ${(function() {
+                    if (typeof items !== 'undefined' && items.length > 0) {
+                        return items.map(item => `
+                            <div class="item-card" data-item-id="${item.id}">
+                                <div class="item-image">
+                                    <span class="item-icon">${getItemIcon(item.type)}</span>
+                                </div>
+                                <div class="item-content">
+                                    <h3 class="item-name">${item.name}</h3>
+                                    <p class="item-description">${item.description || 'Deskripsi tidak tersedia'}</p>
+                                    <div class="item-meta">
+                                        <span class="item-price">
+                                            Rp ${formatPrice(item.price)}
+                                            <small>/${item.price_type || 'unit'}</small>
+                                        </span>
+                                        <span class="item-stock">
+                                            ${item.stock > 0 ? item.stock + ' tersedia' : 'Habis'}
+                                        </span>
+                                    </div>
+                                    <button
+                                        class="btn btn-primary btn-block item-book-btn"
+                                        data-item-id="${item.id}"
+                                        ${item.stock <= 0 || !item.is_available ? 'disabled' : ''}
+                                    >
+                                        ${item.stock > 0 && item.is_available ? 'Pesan Sekarang' : 'Tidak Tersedia'}
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        return `
+                            <div class="empty-state">
+                                <p>Tidak ada ruang kerja yang tersedia saat ini.</p>
+                                <p>Silakan hubungi administrator untuk informasi lebih lanjut.</p>
+                            </div>
+                        `;
+                    }
+                })()}
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Modal -->
+    <div class="modal" id="booking-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Form Pemesanan</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Item: <strong id="modal-item-name"></strong></p>
+                <p>Harga: <strong id="modal-item-price"></strong></p>
+
+                <form id="booking-form">
+                    <input type="hidden" id="booking-item-id" name="itemId">
+
+                    <div class="form-group">
+                        <label for="booking-date">Tanggal</label>
+                        <input type="date" id="booking-date" name="date" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="booking-quantity">Jumlah</label>
+                        <input type="number" id="booking-quantity" name="quantity" class="form-control" min="1" value="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="booking-notes">Catatan (opsional)</label>
+                        <textarea id="booking-notes" name="notes" class="form-control" rows="3" placeholder="Tambahkan catatan jika diperlukan"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Kirim Permintaan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    `,
+    extraScripts: `
+    <script>
+        // Helper functions untuk EJS (client-side)
+        function getItemIcon(type) {
+            const icons = {
+                'gedung': '🏢',
+                'ruangan': '🚪',
+                'meeting_room': '🏫',
+                'hot_desk': '💺',
+                'private_office': '🔒'
+            };
+            return icons[type] || '📦';
+        }
+
+        function formatPrice(price) {
+            return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+    </script>
+    <script src="/js/modules/booking.js"></script>
+    `
+}) %>

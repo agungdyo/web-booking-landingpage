@@ -1,0 +1,78 @@
+<!--
+============================================================
+LOGIN.EJS - Halaman Login
+============================================================
+Form login untuk user yang sudah punya akun.
+
+Variabel yang diharapkan:
+- title: 'Login'
+- error: string error message jika ada
+- oldEmail: string email sebelumnya (untuk repopulate)
+============================================================
+-->
+<%- include('../layouts/main', {
+    body: `
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Login</h1>
+                    <p>Masuk ke akun Coworking Space Anda</p>
+                </div>
+
+                ${typeof error !== 'undefined' && error ? `
+                    <div class="alert alert-error">
+                        ${error}
+                    </div>
+                ` : ''}
+
+                ${typeof registered !== 'undefined' && registered ? `
+                    <div class="alert alert-success">
+                        Registrasi berhasil! Silakan login dengan akun baru Anda.
+                    </div>
+                ` : ''}
+
+                <form action="/login" method="POST" class="auth-form" id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            placeholder="email@contoh.com"
+                            value="${typeof oldEmail !== 'undefined' && oldEmail ? oldEmail : ''}"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Masukkan password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+                        Login
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Belum punya akun?
+                        <a href="/register" class="auth-link">Daftar di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    `,
+    extraScripts: `<script src="/js/modules/auth.js"></script>`
+}) %>

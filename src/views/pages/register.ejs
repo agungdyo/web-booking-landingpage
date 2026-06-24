@@ -1,0 +1,99 @@
+<!--
+============================================================
+REGISTER.EJS - Halaman Register
+============================================================
+Form registrasi untuk user baru.
+
+Variabel yang diharapkan:
+- title: 'Register'
+- error: string error message jika ada
+- oldData: { name, email } data sebelumnya
+============================================================
+-->
+<%- include('../layouts/main', {
+    body: `
+    <section class="auth-section">
+        <div class="container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Daftar Akun Baru</h1>
+                    <p>Buat akun untuk mulai booking ruang kerja</p>
+                </div>
+
+                ${typeof error !== 'undefined' && error ? `
+                    <div class="alert alert-error">
+                        ${error}
+                    </div>
+                ` : ''}
+
+                <form action="/register" method="POST" class="auth-form" id="register-form">
+                    <div class="form-group">
+                        <label for="name">Nama Lengkap</label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            class="form-control"
+                            placeholder="Masukkan nama lengkap"
+                            value="${typeof oldData !== 'undefined' && oldData && oldData.name ? oldData.name : ''}"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="form-control"
+                            placeholder="email@contoh.com"
+                            value="${typeof oldData !== 'undefined' && oldData && oldData.email ? oldData.email : ''}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="form-control"
+                            placeholder="Minimal 6 karakter"
+                            minlength="6"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Konfirmasi Password</label>
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            class="form-control"
+                            placeholder="Ulangi password"
+                            minlength="6"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="register-btn">
+                        Daftar
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>
+                        Sudah punya akun?
+                        <a href="/login" class="auth-link">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    `,
+    extraScripts: `<script src="/js/modules/auth.js"></script>`
+}) %>

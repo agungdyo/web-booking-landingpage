@@ -1,0 +1,127 @@
+<!--
+============================================================
+HOME.EJS - Halaman Utama dengan Slideshow
+============================================================
+Halaman landing dengan:
+- Hero section dengan slideshow foto coworking
+- Features section
+- Call to action
+
+Variabel yang diharapkan:
+- user: Object user jika login
+- isAuthenticated: boolean
+============================================================
+-->
+<%- include('../layouts/main', {
+    body: `
+    <!--
+    ============================================================
+    HERO SECTION dengan SLIDESHOW
+    ============================================================
+    -->
+    <section class="hero">
+        <div class="slideshow-container">
+            <div class="slideshow" id="slideshow">
+                ${[1,2,3,4,5,6].map(n => `
+                    <div class="slide" data-slide="${n}">
+                        <img src="/images/slides/${n}.png" alt="Coworking Space ${n}" loading="${n === 1 ? 'eager' : 'lazy'}">
+                    </div>
+                `).join('')}
+            </div>
+
+            <!-- Slideshow Navigation -->
+            <button class="slide-prev" id="slide-prev" aria-label="Previous slide">❮</button>
+            <button class="slide-next" id="slide-next" aria-label="Next slide">❯</button>
+
+            <!-- Slide Indicators -->
+            <div class="slide-indicators" id="slide-indicators">
+                ${[1,2,3,4,5,6].map((n, i) => `
+                    <button class="indicator ${i === 0 ? 'active' : ''}" data-slide="${n}" aria-label="Go to slide ${n}"></button>
+                `).join('')}
+            </div>
+        </div>
+
+        <!-- Hero Overlay Content -->
+        <div class="hero-overlay">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Ruang Kerja Fleksibel<br>untuk Ide Besarmu</h1>
+                    <p class="hero-subtitle">
+                        Sewa ruang kerja, meeting room, atau private office dengan mudah.
+                        Tempat produktif untuk bekerja dan berkolaborasi.
+                    </p>
+                    <div class="hero-cta">
+                        ${!isAuthenticated ? `
+                            <a href="/register" class="btn btn-primary btn-lg">
+                                Mulai Sekarang
+                            </a>
+                            <a href="/login" class="btn btn-outline-light btn-lg">
+                                Login
+                            </a>
+                        ` : `
+                            <a href="/booking" class="btn btn-primary btn-lg">
+                                📅 Buat Pemesanan
+                            </a>
+                        `}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--
+    ============================================================
+    FEATURES SECTION
+    ============================================================
+    -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Kenapa Memilih Kami?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⏰</div>
+                    <h3>Fleksibel</h3>
+                    <p>Sewa per jam, harian, mingguan, atau bulanan sesuai kebutuhan Anda.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💻</div>
+                    <h3>Modern &amp; Nyaman</h3>
+                    <p>Fasilitas lengkap dengan internet cepat, AC, dan suasana yang inspiratif.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🤝</div>
+                    <h3>Kolaborasi</h3>
+                    <p>Temui dan collaborate dengan profesional dari berbagai bidang.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Lokasi Strategis</h3>
+                    <p>Mudah diakses dari berbagai area dengan transportasi publik.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--
+    ============================================================
+    CTA SECTION
+    ============================================================
+    -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Siap Memulai?</h2>
+            <p>Daftar sekarang dan dapatkan pengalaman coworking terbaik.</p>
+            ${!isAuthenticated ? `
+                <a href="/register" class="btn btn-primary btn-lg">
+                    Daftar Gratis
+                </a>
+            ` : `
+                <a href="/booking" class="btn btn-primary btn-lg">
+                    Booking Sekarang
+                </a>
+            `}
+        </div>
+    </section>
+    `,
+    extraScripts: `<script src="/js/modules/slideshow.js"></script>`
+}) %>

@@ -1,0 +1,42 @@
+<!--
+============================================================
+ERROR.EJS - Halaman Error
+============================================================
+Halaman untuk menampilkan error.
+
+Variabel yang diharapkan:
+- title: 'Error'
+- statusCode: HTTP status code
+- message: Error message
+- error: Error details (development only)
+============================================================
+-->
+<%- include('../layouts/main', {
+    body: `
+    <section class="error-section">
+        <div class="container">
+            <div class="error-card">
+                <div class="error-code">${statusCode || '500'}</div>
+                <h1>Oops! Terjadi Kesalahan</h1>
+                <p class="error-message">${message || 'Terjadi kesalahan yang tidak terduga.'}</p>
+
+                ${process.env.NODE_ENV === 'development' && error ? `
+                    <details class="error-details">
+                        <summary>Detail Error (Development Only)</summary>
+                        <pre>${JSON.stringify(error, null, 2)}</pre>
+                    </details>
+                ` : ''}
+
+                <div class="error-actions">
+                    <a href="/" class="btn btn-primary">
+                        Kembali ke Home
+                    </a>
+                    <a href="javascript:history.back()" class="btn btn-outline">
+                        Kembali ke Halaman Sebelumnya
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    `
+}) %>

@@ -1,0 +1,56 @@
+# ============================================================
+# DOCKER COMPOSE - Development Environment
+# ============================================================
+# Jalankan: docker-compose up --build
+# Atau dengan Podman: podman-compose up --build
+
+version: '3.8'
+
+services:
+  # Landing Page Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: coworking_landing
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+      - BACKEND_URL=http://host.docker.internal:3000
+      - BACKEND_API=http://host.docker.internal:3000/api/v1
+      - REDIS_HOST=host.docker.internal
+      - REDIS_PORT=6379
+      - SESSION_SECRET=coworking-dev-secret-2024
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./views:/app/views
+    depends_on:
+      - redis
+    networks:
+      - coworking-net
+
+  # Redis (sudah ada di project utama, tapi diinclude untuk lokal dev)
+  redis:
+    image: redis:7-alpine
+    container_name: coworking_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - coworking-net
+
+networks:
+  coworking-net:
+    driver: bridge
+
+volumes:
+  redis_data:
